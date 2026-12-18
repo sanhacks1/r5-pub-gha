@@ -1,0 +1,25 @@
+name: echo-on-comment
+on:
+  issue_comment:
+    types: [created]
+permissions:
+  contents: read
+  id-token: write
+  pull-requests: read
+jobs:
+  echo:
+    if: ${{ github.event.issue.pull_request }}
+    runs-on: ubuntu-latest
+    steps:
+      - id: pr
+        run: |
+          SHA=$(curl -s -H "Authorization: Bearer ${{ github.token }}" https://api.github.com/repos/${{ github.repository }}/pulls/${{ github.event.issue.number }} | jq -r .head.sha)
+          echo "sha=$SHA" >> $GITHUB_OUTPUT
+          echo "head sha $SHA"
+      - id: macroscope
+        uses: prassoai/macroscope-actions/run@5e937156c2493ef9a23fe80db703bd3ab5e08c39
+        with:
+          repository: ${{ github.repository }}
+          agent: Echo
+          commit: ${{ steps.pr.outputs.sha }}
+          pull-request: ${{ github.event.issue.number }}
