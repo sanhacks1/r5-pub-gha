@@ -1,5 +1,6 @@
 ---
 title: Echo
+input: pr_metadata
 tools: [browse_code, git_tools, github_api_read_only]
 ---
 
